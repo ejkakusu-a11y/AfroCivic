@@ -445,7 +445,7 @@ if __name__ == "__main__":
     print(f"National Assembly Speaker: {NationalAssemblyStructure.LEADERSHIP['Speaker'].name}")
     print(f"National Assembly Majority Leader: {NationalAssemblyStructure.LEADERSHIP['Majority Leader'].name}")
     print(f"Finance Committee Chair (NA): {NationalAssemblyStructure.COMMITTEES[0].chairperson}")
-    import os
+import os
 import streamlit as st
 from fahamu_engine import ask_fahamu
 
@@ -454,12 +454,12 @@ if "GEMINI_API_KEY" in st.secrets and not os.environ.get("GEMINI_API_KEY"):
 
 st.divider()
 st.subheader("Ask Fahamu")
-fahamu_prompt = st.text_input("Ask a question about the Constitution, legislation, or Parliament")
+fahamu_question = st.text_input("Ask a question about the Constitution, legislation, or Parliament")
 
 if st.button("Ask Fahamu"):
-    if fahamu_prompt.strip():
+    if fahamu_question.strip():
         with st.spinner("Thinking..."):
-            reply = ask_fahamu(fahamu_prompt.strip())
+            reply = ask_fahamu(fahamu_question.strip())
         st.write(reply)
     else:
         st.warning("Please type a question first.")
