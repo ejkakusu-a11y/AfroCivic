@@ -447,9 +447,10 @@ if __name__ == "__main__":
     print(f"Finance Committee Chair (NA): {NationalAssemblyStructure.COMMITTEES[0].chairperson}")
 import os
 import streamlit as st
+from fahamu_engine import ask_fahamu
 
-if "GEMINI_API_KEY" in st.secrets and st.secrets["GEMINI_API_KEY"]:
-    os.environ["GEMINI_API_KEY"] = str(st.secrets["GEMINI_API_KEY"]).strip()
+if "GEMINI_API_KEY" in st.secrets and not os.environ.get("GEMINI_API_KEY"):
+    os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
 
 st.divider()
 st.subheader("Ask Fahamu")
