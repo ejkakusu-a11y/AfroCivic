@@ -45,14 +45,18 @@ def retrieve_relevant_context(query: str, index: List[Dict[str, str]], top_k: in
     top_matches = [f"{m[1]['topic']}: {m[1]['content']}" for m in scored[:top_k]]
     return "\n\n".join(top_matches)
 
-def ask_fahamu(user_question: str, local_index: Optional[List[Dict[str, str]]] = None) -> str:
+def ask_fahamu(
+    user_question: str,
+    local_index: Optional[List[Dict[str, str]]] = None,
+    api_key: Optional[str] = None,
+) -> str:
     """Answers every question in rich, paragraph-style explanations."""
     safe_index = local_index or []
     local_context = retrieve_relevant_context(user_question, safe_index)
-    api_key = os.getenv("GEMINI_API_KEY")
+    resolved_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
 
-    if HAS_GENAI and api_key:
-        client = genai.Client(api_key=api_key)
+    if HAS_GENAI and resolved_key:
+        client = genai.Client(api_key=resolved_key)
         prompt = f"""
 Verified AfroCivic Knowledge Base Context:
 {local_context if local_context else "No exact local snippet matched; draw from verified Kenyan constitutional, statutory, and civic knowledge."}
@@ -78,6 +82,9 @@ Provide a thorough, detailed explanation written in smooth, natural paragraphs (
             if line.strip()
         )
         return f"Based on AfroCivic's verified Kenyan legal records, {cleaned_prose}"
+
+    if not HAS_GENAI:
+        return "Google GenAI SDK is not installed in this environment. Check that google-genai is in requirements.txt."
 
     return (
         "AfroCivic covers the Constitution of Kenya, national Finance Bills, the 13th Parliament, "
