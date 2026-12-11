@@ -45,7 +45,7 @@ def retrieve_relevant_context(query: str, index: List[Dict[str, str]], top_k: in
     top_matches = [f"{m[1]['topic']}: {m[1]['content']}" for m in scored[:top_k]]
     return "\n\n".join(top_matches)
     
-  def ask_fahamu(
+ def ask_fahamu(
     user_question: str,
     local_index: Optional[List[Dict[str, str]]] = None,
     api_key: Optional[str] = None,
@@ -98,4 +98,3 @@ Provide a thorough, detailed explanation written in smooth, natural paragraphs (
         "public participation rights under Articles 10 and 118, and human rights accountability. "
         "Please add your GEMINI_API_KEY in your app secrets so Fahamu can generate full, conversational explanations for any question you ask."
     )
-       
