@@ -44,8 +44,8 @@ def retrieve_relevant_context(query: str, index: List[Dict[str, str]], top_k: in
     scored.sort(key=lambda x: x[0], reverse=True)
     top_matches = [f"{m[1]['topic']}: {m[1]['content']}" for m in scored[:top_k]]
     return "\n\n".join(top_matches)
-    
- def ask_fahamu(
+
+def ask_fahamu(
     user_question: str,
     local_index: Optional[List[Dict[str, str]]] = None,
     api_key: Optional[str] = None,
