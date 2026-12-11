@@ -1,6 +1,6 @@
 import os
 import re
-from typing import List, Dict
+from typing import List, Dict, Optional
 
 try:
     from google import genai
@@ -45,9 +45,10 @@ def retrieve_relevant_context(query: str, index: List[Dict[str, str]], top_k: in
     top_matches = [f"{m[1]['topic']}: {m[1]['content']}" for m in scored[:top_k]]
     return "\n\n".join(top_matches)
 
-def ask_fahamu(user_question: str, local_index: List[Dict[str, str]]) -> str:
+def ask_fahamu(user_question: str, local_index: Optional[List[Dict[str, str]]] = None) -> str:
     """Answers every question in rich, paragraph-style explanations."""
-    local_context = retrieve_relevant_context(user_question, local_index)
+    safe_index = local_index or []
+    local_context = retrieve_relevant_context(user_question, safe_index)
     api_key = os.getenv("GEMINI_API_KEY")
 
     if HAS_GENAI and api_key:
@@ -68,7 +69,7 @@ Provide a thorough, detailed explanation written in smooth, natural paragraphs (
                 temperature=0.35,
             ),
         )
-        return response.text
+        return response.text or "No response returned."
 
     if local_context:
         cleaned_prose = " ".join(
