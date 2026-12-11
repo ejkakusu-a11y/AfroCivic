@@ -44,8 +44,8 @@ def retrieve_relevant_context(query: str, index: List[Dict[str, str]], top_k: in
     scored.sort(key=lambda x: x[0], reverse=True)
     top_matches = [f"{m[1]['topic']}: {m[1]['content']}" for m in scored[:top_k]]
     return "\n\n".join(top_matches)
-
-def ask_fahamu(
+    
+  def ask_fahamu(
     user_question: str,
     local_index: Optional[List[Dict[str, str]]] = None,
     api_key: Optional[str] = None,
@@ -56,8 +56,11 @@ def ask_fahamu(
     resolved_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
 
     if HAS_GENAI and resolved_key:
-        client = genai.Client(api_key=resolved_key)
-        prompt = f"""
+        try:
+            from google.genai import errors as genai_errors
+
+            client = genai.Client(api_key=resolved_key)
+            prompt = f"""
 Verified AfroCivic Knowledge Base Context:
 {local_context if local_context else "No exact local snippet matched; draw from verified Kenyan constitutional, statutory, and civic knowledge."}
 
@@ -65,15 +68,19 @@ Citizen Question: {user_question}
 
 Provide a thorough, detailed explanation written in smooth, natural paragraphs (no bullet points):
 """
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.35,
-            ),
-        )
-        return response.text or "No response returned."
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    temperature=0.35,
+                ),
+            )
+            return response.text or "No response returned."
+        except genai_errors.ClientError as exc:
+            return f"Gemini API rejected the request ({exc}). Check your GEMINI_API_KEY in Streamlit Secrets or your Google AI Studio quota."
+        except Exception as exc:
+            return f"Fahamu encountered an unexpected error while generating a response: {exc}"
 
     if local_context:
         cleaned_prose = " ".join(
@@ -91,3 +98,4 @@ Provide a thorough, detailed explanation written in smooth, natural paragraphs (
         "public participation rights under Articles 10 and 118, and human rights accountability. "
         "Please add your GEMINI_API_KEY in your app secrets so Fahamu can generate full, conversational explanations for any question you ask."
     )
+       
